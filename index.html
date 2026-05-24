@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Taller AI</title>
+
+<style>
+
+body{
+background:#111827;
+font-family:Arial;
+color:white;
+padding:20px;
+margin:0;
+}
+
+h1{
+text-align:center;
+}
+
+.card{
+background:#1f2937;
+padding:20px;
+border-radius:15px;
+margin-bottom:20px;
+}
+
+input,select,button{
+width:100%;
+padding:15px;
+margin-bottom:10px;
+border:none;
+border-radius:10px;
+font-size:16px;
+}
+
+button{
+background:#2563eb;
+color:white;
+}
+
+.ingresos{
+background:#065f46;
+}
+
+.gastos{
+background:#991b1b;
+}
+
+.balance{
+background:#1d4ed8;
+}
+
+.valor{
+font-size:30px;
+font-weight:bold;
+}
+
+li{
+background:#374151;
+padding:10px;
+margin-bottom:10px;
+border-radius:10px;
+list-style:none;
+}
+
+</style>
+</head>
+
+<body>
+
+<h1>🚗 Taller Finanzas IA</h1>
+
+<div class="card ingresos">
+<h2>Ingresos</h2>
+<div class="valor" id="ingresos">$0</div>
+</div>
+
+<div class="card gastos">
+<h2>Gastos</h2>
+<div class="valor" id="gastos">$0</div>
+</div>
+
+<div class="card balance">
+<h2>Balance</h2>
+<div class="valor" id="balance">$0</div>
+</div>
+
+<div class="card">
+
+<h2>Agregar movimiento</h2>
+
+<input type="text" id="descripcion" placeholder="Descripción">
+
+<select id="tipo">
+<option value="ingreso">Ingreso</option>
+<option value="gasto">Gasto</option>
+</select>
+
+<input type="number" id="monto" placeholder="Monto">
+
+<button onclick="agregar()">Guardar</button>
+
+</div>
+
+<div class="card">
+
+<h2>Movimientos</h2>
+
+<ul id="lista"></ul>
+
+</div>
+
+<div class="card">
+
+<h2>🤖 IA del Taller</h2>
+
+<p id="ia">
+Esperando movimientos...
+</p>
+
+</div>
+
+<script>
+
+let movimientos =
+JSON.parse(localStorage.getItem("movimientos")) || [];
+
+function guardar(){
+
+localStorage.setItem(
+"movimientos",
+JSON.stringify(movimientos)
+);
+
+}
+
+function agregar(){
+
+const descripcion =
+document.getElementById("descripcion").value;
+
+const tipo =
+document.getElementById("tipo").value;
+
+const monto =
+parseFloat(document.getElementById("monto").value);
+
+if(!descripcion || !monto){
+
+alert("Completa todos los campos");
+
+return;
+}
+
+movimientos.push({
+descripcion,
+tipo,
+monto
+});
+
+guardar();
+
+document.getElementById("descripcion").value = "";
+document.getElementById("monto").value = "";
+
+actualizar();
+
+}
+
+function actualizar(){
+
+let ingresos = 0;
+let gastos = 0;
+
+const lista =
+document.getElementById("lista");
+
+lista.innerHTML = "";
+
+movimientos.forEach((m)=>{
+
+const li =
+document.createElement("li");
+
+li.innerHTML =
+m.descripcion +
+" - $" +
+m.monto;
+
+lista.appendChild(li);
+
+if(m.tipo == "ingreso"){
+ingresos += m.monto;
+}else{
+gastos += m.monto;
+}
+
+});
+
+const balance = ingresos - gastos;
+
+document.getElementById("ingresos")
+.innerHTML =
+"$" + ingresos;
+
+document.getElementById("gastos")
+.innerHTML =
+"$" + gastos;
+
+document.getElementById("balance")
+.innerHTML =
+"$" + balance;
+
+let mensaje = "";
+
+if(balance > 500000){
+
+mensaje =
+"📈 Excelente mes para el taller.";
+
+}else if(balance > 0){
+
+mensaje =
+"⚠️ El taller está positivo pero podés mejorar.";
+
+}else{
+
+mensaje =
+"🚨 Hay más gastos que ingresos.";
+
+}
+
+if(gastos > ingresos * 0.6){
+
+mensaje +=
+"<br><br>🤖 IA: Tenés gastos altos.";
+
+}
+
+document.getElementById("ia")
+.innerHTML = mensaje;
+
+}
+
+actualizar();
+
+</script>
+
+</body>
+</html>
